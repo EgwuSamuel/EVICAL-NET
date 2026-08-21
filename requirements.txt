@@ -1,0 +1,18 @@
+# Phase 0 (data engineering) — runs on Python 3.11–3.14
+numpy>=1.26
+pandas>=2.1
+pillow>=10.0
+scikit-learn>=1.3
+pyyaml>=6.0
+tqdm>=4.66
+requests>=2.31
+matplotlib>=3.8
+pyarrow>=14.0          # parquet manifests
+
+# Optional (stain normalisation / mask parsing); add if available for your Python:
+# opencv-python-headless>=4.9
+# scikit-image>=0.22
+
+# NOTE: Phases 1+ (model training) need a separate env with torch + torchvision
+# (and/or timm). torchvision/tensorflow have no Python 3.14 wheels as of 2026-08;
+# create a Python 3.11/3.12 venv for training. See README "Environments".

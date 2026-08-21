@@ -1,0 +1,22 @@
+# Phase 1 training configuration.
+seed: 20260818
+device: cpu                # no GPU on this host; set 'cuda' if available
+
+input:
+  size: 96                 # study-wide patch size (fixed for all methods; chosen for CPU-feasible Phase 2)
+  normalize: minmax
+
+optim:
+  epochs: 15               # early-stopped on validation AUC
+  batch_size: 64
+  lr: 0.001
+  patience: 5              # early stop on val AUC
+
+loader:
+  num_workers: 0           # cached uint8 patches load fast in-process; avoids Windows memmap pickling
+  max_train: null          # set an int (e.g. 4000) for a fast smoke run
+  max_eval: null
+
+paths:
+  checkpoints: checkpoints
+  results: reports/phase1

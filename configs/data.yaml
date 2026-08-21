@@ -1,0 +1,98 @@
+# =====================================================================
+# Phase 0 data configuration — single source of truth for the pipeline.
+# Every downstream script reads this file; change behaviour here, not in code.
+# =====================================================================
+
+seed: 20260818            # global RNG seed — do NOT change once experiments start
+
+paths:
+  raw:       data/raw
+  interim:   data/interim
+  processed: data/processed
+  manifests: manifests
+  reports:   reports
+
+# Standardised cell-patch geometry for Track A (cell-level classification).
+patch:
+  size: 128                # output HxW in pixels
+  pad_mode: reflect        # padding when a crop is smaller than `size`
+  normalize: minmax        # {minmax, imagenet, none} — applied at load time, not on disk
+
+# ---------------------------------------------------------------------
+# Datasets. `enabled` gates whether the pipeline tries to build a manifest.
+# Turn each on once its raw files are present under paths.raw/<key>/.
+# ---------------------------------------------------------------------
+datasets:
+
+  nih:                     # PRIMARY training engine — cell-level, binary
+    enabled: true
+    kind: cell
+    species: falciparum
+    smear: thin
+    device: brightfield
+    magnification: 1000
+    stain: giemsa
+    site: bangladesh
+    license: "NLM open-access (public domain)"
+    download:
+      url: https://data.lhncbc.nlm.nih.gov/public/Malaria/cell_images.zip
+      archive: nih_cell_images.zip
+      sha256: "0a949556b2414159b5100192609805376654c4266d8d187be9b1922fad43c668"
+    root: nih/cell_images   # after unzip: cell_images/Parasitized, cell_images/Uninfected
+
+  bbbc041:                 # EXTERNAL — cross-species (P. vivax) + cross-site
+    enabled: true
+    kind: field            # whole fields with bbox annotations (COCO-like JSON)
+    species: vivax
+    smear: thin
+    device: brightfield
+    magnification: 1000
+    stain: giemsa
+    site: brazil_thailand
+    license: "CC BY-NC-SA 3.0 (NON-COMMERCIAL)"
+    download:
+      url: https://data.broadinstitute.org/bbbc/BBBC041/malaria.zip
+      archive: bbbc041_malaria.zip
+      sha256: "46e47b02284fcab4d3f8cff291f08f0dbc1e9296c4ec974f3f4d989652446e81"
+    root: bbbc041/malaria
+
+  mpidb:                   # EXTERNAL — multi-species (Pf/Pv/Pm/Po), different lab
+    enabled: true
+    kind: field
+    species: mixed
+    smear: thin
+    device: brightfield
+    magnification: 1000
+    stain: giemsa
+    site: italy
+    license: "MIT"
+    download:
+      git: https://github.com/andrealoddo/MP-IDB-The-Malaria-Parasite-Image-Database-for-Image-Processing-and-Analysis.git
+    root: mpidb
+
+  makerere:                # EXTERNAL — smartphone microscope, African low-resource
+    enabled: true
+    kind: field
+    species: falciparum
+    smear: thin            # only the Thin_Uganda subset downloaded; thick Ghana (~5GB) deferred
+    device: smartphone
+    magnification: 1000
+    stain: giemsa
+    site: uganda
+    license: "Harvard Dataverse — verify CC terms before redistribution"
+    download:
+      dataverse_doi: "10.7910/DVN/VEADSE"
+    root: makerere
+
+# ---------------------------------------------------------------------
+# Split policy. Leakage safety is enforced by grouping on `patient_id`.
+# ---------------------------------------------------------------------
+splits:
+  group_key: patient_id     # NEVER split cells from one slide across train/test
+  in_domain:                # Track A in-domain protocol on the training dataset
+    dataset: nih
+    fractions: {train: 0.70, val: 0.10, test: 0.20}
+    stratify_by: label
+  lodo:                     # Leave-One-Dataset-Out external validation
+    train_on: [nih]
+    hold_out: [bbbc041, mpidb, makerere]
