@@ -1,0 +1,5 @@
+species,fields,parasitized,uninfected,ambiguous_excluded,dark_excluded,parasite_blobs,blobs_captured_in_kept_rbc,median_retention,share_pos_retention_below_0.8
+falciparum,104,531,6608,100,6,1297,589,1.0,0.022598870056497175
+malariae,37,34,3199,10,7,43,34,0.9927964270649521,0.0
+ovale,29,24,2725,11,0,33,24,0.9997380370241006,0.0
+vivax,40,52,2719,32,0,64,55,0.9854328146203436,0.0

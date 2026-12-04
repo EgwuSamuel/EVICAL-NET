@@ -1,0 +1,40 @@
+{
+  "commit": "a3b5d63",
+  "resumed_from": null,
+  "split_seeds": [
+    20260818,
+    11,
+    22,
+    33,
+    44
+  ],
+  "train_seeds": [
+    20260818,
+    1,
+    2
+  ],
+  "subsample_seed": 20260818,
+  "stain_aug": true,
+  "runs_completed": [
+    "sp20260818_s20260818",
+    "sp11_s20260818",
+    "sp22_s20260818",
+    "sp33_s20260818",
+    "sp44_s20260818",
+    "sp20260818_s1",
+    "sp11_s1",
+    "sp22_s1",
+    "sp33_s1",
+    "sp44_s1",
+    "sp20260818_s2",
+    "sp11_s2",
+    "sp22_s2",
+    "sp33_s2",
+    "sp44_s2"
+  ],
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "hours": 7.22,
+  "finished": "2026-12-03 23:40:52",
+  "note": "Produced with the Kaggle notebook; the runtime fixes it applied are now part of the repository code."
+}

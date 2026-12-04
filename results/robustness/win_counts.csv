@@ -1,0 +1,106 @@
+fold,metric,winner,runs_won
+bbbc041_bal,auc,Avg fusion,5
+bbbc041_bal,auc,EDL+stain,8
+bbbc041_bal,auc,EVICAL-Net,2
+bbbc041_bal,brier,Avg fusion,4
+bbbc041_bal,brier,EDL+stain,3
+bbbc041_bal,brier,EVICAL-Net +TS,7
+bbbc041_bal,brier,Softmax +TS,1
+bbbc041_bal,ece,Avg fusion,1
+bbbc041_bal,ece,EDL,1
+bbbc041_bal,ece,EDL +TS,1
+bbbc041_bal,ece,EDL+stain,2
+bbbc041_bal,ece,EVICAL-Net +TS,5
+bbbc041_bal,ece,MC dropout,1
+bbbc041_bal,ece,Softmax,1
+bbbc041_bal,ece,Softmax +TS,3
+bbbc041_nat,auc,Avg fusion,5
+bbbc041_nat,auc,EDL+stain,8
+bbbc041_nat,auc,EVICAL-Net,2
+bbbc041_nat,brier,Avg fusion,4
+bbbc041_nat,brier,EDL+stain,3
+bbbc041_nat,brier,EVICAL-Net +TS,7
+bbbc041_nat,brier,Softmax +TS,1
+bbbc041_nat,ece,Avg fusion,5
+bbbc041_nat,ece,EDL,1
+bbbc041_nat,ece,EDL+stain,1
+bbbc041_nat,ece,EVICAL-Net +TS,3
+bbbc041_nat,ece,Softmax +TS,4
+bbbc041_nat,ece,Softmax+stain,1
+mpidb_legacy,auc,Avg fusion,1
+mpidb_legacy,auc,EDL,1
+mpidb_legacy,auc,EDL+stain,2
+mpidb_legacy,auc,EVICAL-Net,5
+mpidb_legacy,auc,MC dropout,1
+mpidb_legacy,auc,Softmax,2
+mpidb_legacy,auc,Softmax+stain,3
+mpidb_legacy,brier,EDL,1
+mpidb_legacy,brier,EDL+stain,2
+mpidb_legacy,brier,EVICAL-Net +TS,7
+mpidb_legacy,brier,Softmax +TS,4
+mpidb_legacy,brier,Softmax+stain,1
+mpidb_legacy,ece,EDL,5
+mpidb_legacy,ece,EDL+stain,3
+mpidb_legacy,ece,EVICAL-Net +TS,2
+mpidb_legacy,ece,MC dropout,1
+mpidb_legacy,ece,Softmax +TS,3
+mpidb_legacy,ece,Softmax+stain,1
+mpidbf_bal,auc,Avg fusion,2
+mpidbf_bal,auc,EDL+stain,8
+mpidbf_bal,auc,Softmax+stain,5
+mpidbf_bal,brier,Avg fusion,1
+mpidbf_bal,brier,EDL+stain,6
+mpidbf_bal,brier,EVICAL-Net +TS,2
+mpidbf_bal,brier,Softmax+stain,6
+mpidbf_bal,ece,EDL+stain,10
+mpidbf_bal,ece,Softmax,1
+mpidbf_bal,ece,Softmax+stain,4
+mpidbf_nat,auc,Avg fusion,2
+mpidbf_nat,auc,EDL+stain,8
+mpidbf_nat,auc,Softmax+stain,5
+mpidbf_nat,brier,Avg fusion,3
+mpidbf_nat,brier,EDL +TS,1
+mpidbf_nat,brier,EDL+stain,3
+mpidbf_nat,brier,EVICAL-Net,6
+mpidbf_nat,brier,EVICAL-Net +TS,1
+mpidbf_nat,brier,Softmax+stain,1
+mpidbf_nat,ece,Avg fusion,2
+mpidbf_nat,ece,EDL +TS,6
+mpidbf_nat,ece,EVICAL-Net,2
+mpidbf_nat,ece,Softmax,2
+mpidbf_nat,ece,Softmax+stain,3
+mpidbx_bal,auc,EDL+stain,6
+mpidbx_bal,auc,Softmax+stain,9
+mpidbx_bal,brier,EDL+stain,6
+mpidbx_bal,brier,Softmax+stain,9
+mpidbx_bal,ece,EDL+stain,4
+mpidbx_bal,ece,EVICAL-Net +TS,1
+mpidbx_bal,ece,Softmax,1
+mpidbx_bal,ece,Softmax +TS,3
+mpidbx_bal,ece,Softmax+stain,6
+mpidbx_nat,auc,EDL+stain,6
+mpidbx_nat,auc,Softmax+stain,9
+mpidbx_nat,brier,Avg fusion,1
+mpidbx_nat,brier,EVICAL-Net,11
+mpidbx_nat,brier,EVICAL-Net +TS,2
+mpidbx_nat,brier,Softmax+stain,1
+mpidbx_nat,ece,EVICAL-Net,6
+mpidbx_nat,ece,MC dropout,1
+mpidbx_nat,ece,Softmax,3
+mpidbx_nat,ece,Softmax +TS,1
+mpidbx_nat,ece,Softmax+stain,4
+nih_test,auc,Avg fusion,12
+nih_test,auc,EDL+stain,1
+nih_test,auc,Softmax+stain,2
+nih_test,brier,Avg fusion,7
+nih_test,brier,EVICAL-Net +TS,6
+nih_test,brier,Softmax,1
+nih_test,brier,Softmax+stain,1
+nih_test,ece,Avg fusion,2
+nih_test,ece,EDL,2
+nih_test,ece,EDL +TS,2
+nih_test,ece,EVICAL-Net +TS,3
+nih_test,ece,MC dropout,1
+nih_test,ece,Softmax,1
+nih_test,ece,Softmax +TS,2
+nih_test,ece,Softmax+stain,2

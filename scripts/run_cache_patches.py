@@ -55,7 +55,7 @@ def main() -> None:
     ap.add_argument("--data_config", default="configs/data.yaml")
     ap.add_argument("--dataset", default="nih")
     ap.add_argument("--splits", nargs="+", default=["train", "val", "test"])
-    ap.add_argument("--size", type=int, default=128)
+    ap.add_argument("--size", type=int, default=None, help="patch size (default: patch.size in configs/data.yaml)")
     ap.add_argument("--workers", type=int, default=8)
     args = ap.parse_args()
 
@@ -63,6 +63,7 @@ def main() -> None:
     dcfg = load_config(root / args.data_config)
     df = dt.load_manifest(root / dcfg["paths"]["manifests"])
     outdir = root / dcfg["paths"]["processed"]; outdir.mkdir(parents=True, exist_ok=True)
+    args.size = args.size or dcfg["patch"]["size"]
 
     for sp in args.splits:
         _cache_split(df, args.dataset, sp, args.size, outdir, args.workers)

@@ -54,7 +54,7 @@ def fit(model, loader, device: str = "cpu", reg: float = 1e-2,
 
 
 def typicality_from_embedding(z: np.ndarray, params: dict) -> np.ndarray:
-    """z: (N,128) -> typicality in (0,1]; 1.0 inside the in-domain support."""
+    """z: (N,32) early-conv features -> typicality in (0,1]; 1.0 inside the in-domain support."""
     zc = z - params["mu"]
     d2 = np.einsum("ni,ij,nj->n", zc, params["prec"], zc)
     excess = np.maximum(0.0, d2 - params["q"])

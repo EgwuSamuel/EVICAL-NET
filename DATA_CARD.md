@@ -25,22 +25,22 @@ with `configs/data.yaml`. Report figures/tables regenerate via `scripts/run_eda.
 - **Shift vs NIH:** species (Pv), geography, magnification.
 
 ## 3. MP-IDB — Malaria Parasite Image Database (external)
-- **Content:** 229 fields (~48k cells, 840 parasites), 4 species (Pf/Pv/Pm/Po),
-  life-cycle-stage labels; ground-truth masks per image.
+- **Content:** 210 fields (104 *P. falciparum*, 40 *P. vivax*, 37 *P. malariae*, 29 *P. ovale*) with expert
+  binary parasite masks; no red-cell annotations.
 - **Source:** https://github.com/andrealoddo/MP-IDB-The-Malaria-Parasite-Image-Database-for-Image-Processing-and-Analysis
 - **License:** MIT.
-- **Shift vs NIH:** multi-species, different lab/staining. Cell-level extraction
-  requires RBC segmentation (future Track-A extension); indexed at field level now.
+- **Rebuilt cohort (`scripts/build_mpidb_rbc.py`):** red cells are segmented in every field (watershed on the
+  distance transform) and cropped like BBBC041 cells. A cell is parasitised if at least 50 mask pixels lie inside
+  it and they form at least 25% of the touching parasite blob; uninfected if no mask pixel lies within 10 px;
+  otherwise it is excluded as ambiguous. Dark-purple uninfected candidates (leukocytes, platelet clumps) are
+  excluded. Result: 8,753 cross-species cells (110 parasitised) and 7,139 *P. falciparum* cells (531
+  parasitised). Per-species counts, parasite capture and retention are in `results/robustness/mpidb_rbc_stats.csv`.
+- **Legacy cohort (`scripts/build_mpidb_cells.py`):** 271 cells; positives are windows centred on parasites and
+  negatives are random tissue windows. Kept only for comparison, because the two classes are cropped differently.
 
-## 4. Makerere / Lacuna — smartphone microscopy (external)
-- **Content:** thick + thin smear fields captured on a smartphone mounted to a
-  microscope; bounding boxes for parasites and white blood cells (~thousands of
-  slides). *P. falciparum.*
-- **Acquisition:** Mulago & Kiruddu hospitals, Uganda (Makerere AI Lab + MinoHealth).
-- **Source:** Harvard Dataverse, DOI 10.7910/DVN/VEADSE
-- **License:** verify exact CC terms on Dataverse before any redistribution.
-- **Shift vs NIH:** **device (smartphone)**, African site, and — for thick films —
-  a fundamentally different preparation with no individual RBCs (extreme OOD probe).
+## 4. Makerere / Lacuna — smartphone microscopy (not used in the study)
+- Indexed by the manifest code (field level) but not used in the reported experiments; it annotates parasites
+  and leukocytes only. Harvard Dataverse, DOI 10.7910/DVN/VEADSE (check the licence before redistribution).
 
 ## Ethics
 All four are de-identified, public research datasets released under their
@@ -60,10 +60,8 @@ different preparation (no RBCs); reserved as the future *extreme-OOD* probe. All
 raw archives (~4 GB) are kept under `data/raw/` (git-ignored); SHA-256 in
 `manifests/archive_checksums.json`.
 
-**LODO cell-classification caveat:** clean cell-level external validation is
-NIH↔BBBC041 (both carry RBC-level labels). MP-IDB and Makerere annotate only
-parasites (no uninfected RBCs), so they serve field-level / detection and
-field-level OOD analysis — not binary cell classification.
+**External-validation note:** BBBC041 carries red-cell boxes, so its cells are cropped from the annotations.
+MP-IDB has parasite masks only, so its cell-level cohort is built by red-cell segmentation (section 3).
 
 ## Integrity checks enforced by the pipeline
 - unified-schema validation (`muq.schema.validate`);

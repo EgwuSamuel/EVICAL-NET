@@ -31,6 +31,7 @@ def main() -> None:
     dcfg = load_config(root / args.data_config)
     tcfg = load_config(root / args.train_config)
     engine.set_torch_seed(tcfg["seed"])
+    dev = engine.resolve_device(tcfg["device"])
 
     size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
     nw = 0 if args.smoke else tcfg["loader"]["num_workers"]
@@ -70,13 +71,12 @@ def main() -> None:
     model = models.MalariaCNN(num_classes=2, dropout=0.3, input_size=size)
     ckpt = root / tcfg["paths"]["checkpoints"] / f"baseline_nih{args.tag}.pt"
     info = engine.train(model, train_loader, val_loader, epochs=epochs,
-                        lr=tcfg["optim"]["lr"], device=tcfg["device"],
+                        lr=tcfg["optim"]["lr"], device=dev,
                         ckpt_path=ckpt, patience=tcfg["optim"]["patience"])
 
     # Evaluate best checkpoint on the held-out NIH test set
-    import torch
-    model.load_state_dict(torch.load(ckpt)["model"])
-    probs, ys = engine.predict_proba(model, test_loader, tcfg["device"])
+    engine.load_checkpoint(model, ckpt, dev)
+    probs, ys = engine.predict_proba(model, test_loader, dev)
     res = metrics.summary(probs, ys)
 
     out = {k: v for k, v in res.items() if not k.startswith("_")}

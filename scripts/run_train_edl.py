@@ -32,6 +32,7 @@ def main() -> None:
     dcfg = load_config(root / args.data_config)
     tcfg = load_config(root / args.train_config)
     engine.set_torch_seed(tcfg["seed"])
+    dev = engine.resolve_device(tcfg["device"])
 
     size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
     bs = tcfg["optim"]["batch_size"]
@@ -53,12 +54,12 @@ def main() -> None:
     model = edl.EvidentialCNN(num_classes=2, dropout=0.3, input_size=size)
     ckpt = root / tcfg["paths"]["checkpoints"] / f"edl_nih{args.tag}.pt"
     info = engine.train_edl(model, tl, vl, epochs=tcfg["optim"]["epochs"],
-                            lr=tcfg["optim"]["lr"], device=tcfg["device"],
+                            lr=tcfg["optim"]["lr"], device=dev,
                             ckpt_path=ckpt, anneal_epochs=10,
                             patience=tcfg["optim"]["patience"])
 
-    model.load_state_dict(torch.load(ckpt)["model"])
-    probs, ys = engine.predict_proba_edl(model, te, tcfg["device"])
+    engine.load_checkpoint(model, ckpt, dev)
+    probs, ys = engine.predict_proba_edl(model, te, dev)
     res = {k: v for k, v in metrics.summary(probs, ys).items() if not k.startswith("_")}
     res.update({"n_test": int(len(ys)), "git": git_revision(),
                 "best_epoch": info["best_epoch"], "size": size})

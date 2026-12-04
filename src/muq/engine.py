@@ -14,6 +14,20 @@ from .utils import get_logger
 log = get_logger()
 
 
+def resolve_device(name: str = "auto") -> str:
+    """'auto' -> 'cuda' when a GPU is available, else 'cpu'; any other value is returned unchanged."""
+    if name == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    return name
+
+
+def load_checkpoint(model: nn.Module, path: str | Path, device: str = "cpu") -> nn.Module:
+    """Load a checkpoint written by train()/train_edl() and move the model to `device`."""
+    state = torch.load(path, map_location="cpu", weights_only=False)
+    model.load_state_dict(state["model"])
+    return model.to(device)
+
+
 def set_torch_seed(seed: int) -> None:
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
@@ -63,7 +77,7 @@ def train(model: nn.Module, train_loader: DataLoader, val_loader: DataLoader,
         log.info("ep %02d | loss %.4f | val acc %.3f auc %.3f ece %.3f",
                  ep, tot / max(1, seen), vm["accuracy"], vm["auc"], vm["ece"])
         if vm["auc"] >= best_auc:
-            best_auc, best_epoch = vm["auc"], ep
+            best_auc, best_epoch = float(vm["auc"]), ep
             torch.save({"model": model.state_dict(), "epoch": ep,
                         "val_auc": best_auc}, ckpt_path)
         elif ep - best_epoch >= patience:
@@ -115,7 +129,7 @@ def train_edl(model: nn.Module, train_loader: DataLoader, val_loader: DataLoader
         log.info("[EDL] ep %02d | loss %.4f | val acc %.3f auc %.3f ece %.3f",
                  ep, tot / max(1, seen), vm["accuracy"], vm["auc"], vm["ece"])
         if vm["auc"] >= best_auc:
-            best_auc, best_epoch = vm["auc"], ep
+            best_auc, best_epoch = float(vm["auc"]), ep
             torch.save({"model": model.state_dict(), "epoch": ep,
                         "val_auc": best_auc}, ckpt_path)
         elif ep - best_epoch >= patience:

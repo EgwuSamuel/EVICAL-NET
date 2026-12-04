@@ -14,7 +14,7 @@ paths:
 
 # Standardised cell-patch geometry for Track A (cell-level classification).
 patch:
-  size: 128                # output HxW in pixels
+  size: 96                 # output HxW in pixels (study-wide patch size)
   pad_mode: reflect        # padding when a crop is smaller than `size`
   normalize: minmax        # {minmax, imagenet, none} — applied at load time, not on disk
 

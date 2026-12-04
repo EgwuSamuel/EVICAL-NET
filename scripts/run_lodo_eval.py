@@ -46,6 +46,9 @@ def main() -> None:
     ap.add_argument("--per_class", type=int, default=1500,
                     help="class-balanced samples per class, per fold")
     ap.add_argument("--T", type=int, default=10, help="MC-dropout passes")
+    ap.add_argument("--subsample_seed", type=int, default=None,
+                    help="seed for the class-balanced subsets (default: the training seed); fix it "
+                         "to evaluate every run on the same external cells")
     ap.add_argument("--processed", default=None, help="override processed cache dir")
     ap.add_argument("--tag", default="", help="suffix for checkpoints + results file")
     ap.add_argument("--dump", action="store_true",
@@ -58,7 +61,7 @@ def main() -> None:
     dcfg = load_config(root / args.data_config)
     tcfg = load_config(root / args.train_config)
     engine.set_torch_seed(tcfg["seed"])
-    dev = tcfg["device"]; size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
+    dev = engine.resolve_device(tcfg["device"]); size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
     proc = Path(args.processed) if args.processed else root / dcfg["paths"]["processed"]
     if not proc.is_absolute():
         proc = root / proc
@@ -66,9 +69,9 @@ def main() -> None:
 
     # ---- models ----
     base = models.MalariaCNN(num_classes=2, input_size=size)
-    base.load_state_dict(torch.load(ckdir / f"baseline_nih{args.tag}.pt")["model"])
+    engine.load_checkpoint(base, ckdir / f"baseline_nih{args.tag}.pt", dev)
     edl_model = edl.EvidentialCNN(num_classes=2, input_size=size)
-    edl_model.load_state_dict(torch.load(ckdir / f"edl_nih{args.tag}.pt")["model"])
+    engine.load_checkpoint(edl_model, ckdir / f"edl_nih{args.tag}.pt", dev)
 
     # Fit shift-aware typicality on NIH-train early-conv embeddings (for EVICAL-Net)
     Xtr = np.load(proc / "nih_train_X.npy", mmap_mode="r")
@@ -92,7 +95,8 @@ def main() -> None:
     rows = []
     for fold, prefix in folds.items():
         X, y = _fold_arrays(proc, prefix)
-        idx = np.sort(dt.balanced_subsample(y, args.per_class, seed=tcfg["seed"]))
+        idx = np.sort(dt.balanced_subsample(
+            y, args.per_class, seed=tcfg["seed"] if args.subsample_seed is None else args.subsample_seed))
         Xs, ys = np.asarray(X[idx]), y[idx]
         loader = dt.make_array_loader(Xs, ys, normalize=norm, batch_size=64)
         log.info("[%s] n=%d (balanced) prevalence=%.3f", fold, len(ys), ys.mean())

@@ -1,6 +1,6 @@
 # Phase 1 training configuration.
 seed: 20260818
-device: cpu                # no GPU on this host; set 'cuda' if available
+device: auto               # auto = cuda if available, else cpu
 
 input:
   size: 96                 # study-wide patch size (fixed for all methods; chosen for CPU-feasible Phase 2)

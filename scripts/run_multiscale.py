@@ -37,7 +37,7 @@ def main() -> None:
     root = project_root()
     tcfg = load_config(root / "configs/train.yaml")
     dcfg = load_config(root / "configs/data.yaml")
-    dev = tcfg["device"]; size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
+    dev = engine.resolve_device(tcfg["device"]); size = tcfg["input"]["size"]; norm = tcfg["input"]["normalize"]
     proc = root / "data" / "processed_harm"
 
     man = pd.read_parquet(root / dcfg["paths"]["manifests"] / "manifest_splits.parquet")
@@ -54,8 +54,7 @@ def main() -> None:
 
     # --- per-cell EDL predictions from the cache (mmap, memory-safe) ---
     model = edl.EvidentialCNN(num_classes=2, input_size=size)
-    model.load_state_dict(torch.load(root / tcfg["paths"]["checkpoints"] /
-                                     f"edl_nih{args.tag}.pt")["model"])
+    engine.load_checkpoint(model, root / tcfg["paths"]["checkpoints"] / f"edl_nih{args.tag}.pt", dev)
     loader = dt.make_cached_loader(proc / f"{args.dataset}_all_X.npy",
                                    proc / f"{args.dataset}_all_y.npy",
                                    normalize=norm, batch_size=256)

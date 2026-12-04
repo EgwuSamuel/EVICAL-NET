@@ -1,19 +1,12 @@
-"""Multi-scale evidential fusion: cell -> field/patient (EVICAL-Net's scale axis).
+"""Cell -> field aggregation for BBBC041 (field-level evaluation).
 
-Evidential deep learning represents predictions as Dirichlet *evidence*, which is
-additive. We exploit this to aggregate cell-level evidence into a field- or
-patient-level decision by reliability-weighted accumulation:
+A field is called infected if it contains any confidently parasitised cell. Cells whose
+parasite probability exceeds `gate` are combined by a reliability-weighted noisy-OR,
 
-    field_evidence[c] = sum_over_cells  reliability_i * cell_evidence_i[c]
-    field_alpha       = field_evidence + 1
-    p_field           = field_alpha / field_alpha.sum()
-    field_uncertainty = K / field_alpha.sum()   (vacuity)
+    P(field infected) = 1 - prod_{gated cells} (1 - reliability_i * p_i)
 
-Because evidence for the "parasitized" class accumulates, a field with even a few
-high-evidence parasitized cells is confidently called infected, while a field of
-uninfected cells stays uninfected -- the clinically correct behaviour, and one
-plain probability-averaging cannot express. Reliability (evidential certainty,
-optionally shift-aware) down-weights untrustworthy cells before accumulation.
+Note: on BBBC041 this rule (and every cell-level model tested) performs poorly at field level,
+because at natural prevalence many uninfected cells exceed the gate. See the README.
 """
 from __future__ import annotations
 
@@ -59,10 +52,3 @@ def field_predictions(agg: dict):
     gids = list(agg.keys())
     return np.array(gids), np.array([agg[g]["p_infected"] for g in gids])
 
-
-def group_predictions(agg: dict, positive: int = 1):
-    """Flatten aggregate dict -> (group_ids, p_positive, uncertainty)."""
-    gids = list(agg.keys())
-    p = np.array([agg[g]["prob"][positive] for g in gids])
-    u = np.array([agg[g]["uncertainty"] for g in gids])
-    return np.array(gids), p, u
